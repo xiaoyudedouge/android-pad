@@ -48,13 +48,13 @@
 
 ## 三、安装
 
-**安装版（推荐）**：双击 `Android-Pad-Setup-1.2.0.exe`
+**安装版（推荐）**：双击 `Android-Pad-Setup-1.4.0.exe`
 
 - 默认装到 `D:\AndroidPad\App`，没有 D 盘会自动退到系统盘
 - 不需要管理员权限，不写系统盘、不改注册表（除了一条卸载信息在 HKCU）
 - 自动创建桌面和开始菜单快捷方式
 
-**免安装版**：解压 `Android-Pad-1.2.0-portable.zip`，双击 `Android Pad 模拟器.exe`
+**免安装版**：解压 `Android-Pad-1.4.0-portable.zip`，双击 `Android Pad 模拟器.exe`
 
 > 两个版本的 exe 图标可能还是 Electron 默认图标（Linux 环境打包改不了 exe 内嵌图标），但桌面快捷方式和安装程序里都是银底蓝屏的平板图标。
 >
