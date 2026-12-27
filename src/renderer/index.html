@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws://127.0.0.1:* http://127.0.0.1:*" />
+<title>Android Pad 模拟器</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ======================= 标题栏 ======================= -->
+  <header class="titlebar">
+    <div class="tb-left">
+      <div class="logo"><span></span></div>
+      <div class="tb-title">Android Pad <em>模拟器</em></div>
+      <div class="tb-chip" id="chipDevice">平板 11.6"</div>
+    </div>
+    <div class="tb-center">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-view="device">设备</button>
+        <button class="tab" data-view="apps">应用</button>
+        <button class="tab" data-view="data">数据</button>
+        <button class="tab" data-view="settings">设置</button>
+        <button class="tab" data-view="logs">日志</button>
+      </nav>
+    </div>
+    <div class="tb-right">
+      <button class="wbtn" id="btnMin" title="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button class="wbtn" id="btnMax" title="最大化"><svg viewBox="0 0 12 12"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1.4"/></svg></button>
+      <button class="wbtn danger" id="btnClose" title="关闭"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- ======================= 侧边导航 ======================= -->
+    <aside class="rail">
+      <button class="rail-btn active" data-view="device" title="设备">
+        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg>
+        <span>设备</span>
+      </button>
+      <button class="rail-btn" data-view="apps" title="应用">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+        <span>应用</span>
+      </button>
+      <button class="rail-btn" data-view="data" title="数据">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>
+        <span>数据</span>
+      </button>
+      <button class="rail-btn" data-view="settings" title="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M4.9 7.8l1.9 1.1M17.2 15.1l1.9 1.1M4.9 16.2l1.9-1.1M17.2 8.9l1.9-1.1"/></svg>
+        <span>设置</span>
+      </button>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" data-view="logs" title="日志">
+        <svg viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg>
+        <span>日志</span>
+      </button>
+    </aside>
+
+    <!-- ======================= 主舞台 ======================= -->
+    <main class="stage">
+
+      <!-- ---------------- 设备 ---------------- -->
+      <section class="view active" data-view="device">
+        <div class="stage-head">
+          <div class="head-left">
+            <h1 id="deviceName">平板 11.6"</h1>
+            <p class="sub" id="deviceSub">1680 × 1200 · 240 dpi · Android</p>
+          </div>
+          <div class="head-right">
+            <div class="chips">
+              <span class="chip" id="chipEngine"><i class="dot"></i>引擎未启动</span>
+              <span class="chip" id="chipAdb"><i class="dot"></i>ADB 未连接</span>
+            </div>
+            <button class="btn ghost" id="btnWizard">初始化向导</button>
+            <button class="btn primary" id="btnPower">
+              <svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7 6.5a7.5 7.5 0 1 0 10 0"/></svg>
+              <span id="btnPowerText">启动</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="screen-area" id="screenArea">
+          <!-- 未初始化空状态 -->
+          <div class="empty" id="emptyState">
+            <div class="empty-art">
+              <div class="empty-ring"></div>
+              <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9.5 18.5h5"/></svg>
+            </div>
+            <h2>还没有一台平板</h2>
+            <p>初始化向导会帮你下载系统镜像、安装虚拟机引擎，并创建一块虚拟硬盘。<br />全部文件默认放在 <b>D:\AndroidPad</b>。</p>
+            <button class="btn primary lg" id="btnWizard2">开始初始化</button>
+          </div>
+
+          <!-- 平板 -->
+          <div class="tablet" id="tablet" hidden>
+            <div class="bezel">
+              <div class="cam"></div>
+              <div class="screen" id="screen">
+                <div class="screen-hint" id="screenHint">
+                  <div class="pulse"></div>
+                  <p>正在等待画面…</p>
+                </div>
+              </div>
+              <div class="gloss"></div>
+            </div>
+            <div class="tablet-shadow"></div>
+          </div>
+
+          <!-- 右侧快捷控制 -->
+          <div class="quickbar" id="quickbar" hidden>
+            <button data-key="back" title="返回 (Esc)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button data-key="home" title="主页 (F2)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></svg></button>
+            <button data-key="recent" title="最近任务 (F3)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2.5"/></svg></button>
+            <div class="qsep"></div>
+            <button data-key="volup" title="音量+ (F4)"><svg viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14L8 14.5H4z"/><path d="M16.5 9v6M19.5 7v10"/></svg></button>
+            <button data-key="voldown" title="音量- (F5)"><svg viewBox="0 0 24 24"><path d="M4 9.5h4L13 5v14L8 14.5H4z"/><path d="M16.5 9v6"/></svg></button>
+            <button data-key="power" title="电源键 (F6)"><svg viewBox="0 0 24 24"><path d="M12 4v7"/><path d="M7.5 7a6.5 6.5 0 1 0 9 0"/></svg></button>
+            <div class="qsep"></div>
+            <button data-key="shot" title="截图 (F8)"><svg viewBox="0 0 24 24"><path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3"/></svg></button>
+            <button data-key="fullscreen" title="全屏画面 (F11)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="foot-left">
+            <span class="kbd-hint"><kbd>鼠标</kbd> 直接操作屏幕</span>
+            <span class="kbd-hint"><kbd>Esc</kbd> 返回</span>
+            <span class="kbd-hint"><kbd>F2</kbd> 主页</span>
+            <span class="kbd-hint"><kbd>F8</kbd> 截图</span>
+          </div>
+          <div class="foot-right">
+            <span id="footStat">就绪</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- 应用 ---------------- -->
+      <section class="view" data-view="apps">
+        <div class="stage-head">
+          <div class="head-left">
+            <h1>应用</h1>
+            <p class="sub">把 APK 拖到窗口任意位置即可安装 · 支持批量</p>
+          </div>
+          <div class="head-right">
+            <input class="search" id="appSearch" placeholder="搜索应用或包名" />
+            <button class="btn ghost" id="btnRefreshApps">刷新</button>
+            <button class="btn primary" id="btnInstallApk">安装 APK</button>
+          </div>
+        </div>
+        <div class="apps-grid" id="appsGrid">
+          <div class="placeholder">启动平板后，这里会列出已安装的第三方应用</div>
+        </div>
+      </section>
+
+      <!-- ---------------- 数据 ---------------- -->
+      <section class="view" data-view="data">
+        <div class="stage-head">
+          <div class="head-left">
+            <h1>数据</h1>
+            <p class="sub">应用数据导入导出、整机备份与快照</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <h3>整机备份</h3>
+            <p>把虚拟硬盘完整复制一份到 <code>Backups</code>，可随时还原到备份时的状态。</p>
+            <div class="card-row">
+              <button class="btn ghost" id="btnBackup">立即备份</button>
+              <button class="btn ghost" id="btnRestore">从备份还原</button>
+            </div>
+            <div class="meta" id="diskMeta">虚拟硬盘：—</div>
+          </div>
+
+          <div class="card">
+            <h3>应用数据</h3>
+            <p>在「应用」页选中任意应用，可导出它的私有数据与外部数据为一个 <code>.tar.gz</code>，换机或重装后一键导回。</p>
+            <div class="card-row">
+              <button class="btn ghost" id="btnOpenBackups">打开备份目录</button>
+              <button class="btn ghost" id="btnImportData">导入数据包</button>
+            </div>
+            <div class="meta">导入前请先安装同名应用，导入会自动修复权限。</div>
+          </div>
+
+          <div class="card">
+            <h3>快照</h3>
+            <p>运行中可直接保存/恢复内存状态，免去重新开机的时间（需 qcow2 磁盘）。</p>
+            <div class="card-row">
+              <button class="btn ghost" id="btnSnapSave">保存快照</button>
+              <button class="btn ghost" id="btnSnapLoad">恢复快照</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- 设置 ---------------- -->
+      <section class="view" data-view="settings">
+        <div class="stage-head">
+          <div class="head-left">
+            <h1>设置</h1>
+            <p class="sub">设备形态、性能、路径</p>
+          </div>
+        </div>
+
+        <div class="cards two">
+          <div class="card">
+            <h3>设备形态</h3>
+            <label class="field">
+              <span>机型预设</span>
+              <select id="selModel">
+                <option value="pad-11">平板 11.6"（7:5 · 1680×1200）</option>
+                <option value="pad-12">平板 12.1"（7:5 · 1800×1286）</option>
+                <option value="pad-12-pro">平板 12.1" Pro（7:5 · 1680×1200）</option>
+                <option value="custom">自定义</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>画面方向</span>
+              <select id="selOrientation">
+                <option value="landscape">横屏（平板默认）</option>
+                <option value="portrait">竖屏</option>
+              </select>
+            </label>
+            <div class="grid2">
+              <label class="field"><span>宽度</span><input type="number" id="inpW" /></label>
+              <label class="field"><span>高度</span><input type="number" id="inpH" /></label>
+              <label class="field"><span>DPI</span><input type="number" id="inpDpi" /></label>
+              <label class="field"><span>刷新率</span><input type="text" value="60 Hz（软件渲染）" disabled /></label>
+            </div>
+            <p class="hint">改分辨率后需重启平板生效。虚拟屏按机型比例渲染（7:5 横置），窗口自适应缩放；方向会在每次开机后自动锁定。</p>
+          </div>
+
+          <div class="card">
+            <h3>性能</h3>
+            <div class="grid2">
+              <label class="field"><span>CPU 核心</span><input type="number" id="inpCpu" min="1" max="16" /></label>
+              <label class="field"><span>内存 (MB)</span><input type="number" id="inpRam" min="1024" step="512" /></label>
+            </div>
+            <label class="field">
+              <span>硬件加速</span>
+              <select id="selAccel">
+                <option value="auto">自动（优先 WHPX）</option>
+                <option value="whpx">Windows Hypervisor Platform</option>
+                <option value="tcg">纯软件（最慢，但一定能跑）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>磁盘控制器</span>
+              <select id="selDiskMode">
+                <option value="ahci">AHCI（兼容性最好）</option>
+                <option value="virtio">VirtIO（更快）</option>
+              </select>
+            </label>
+            <label class="field"><span>虚拟硬盘大小 (GB)</span><input type="number" id="inpDisk" min="8" max="256" /></label>
+            <div class="accel-line" id="accelInfo">正在检测加速器…</div>
+          </div>
+
+          <div class="card">
+            <h3>路径</h3>
+            <label class="field"><span>数据目录</span><input type="text" id="inpRoot" readonly /></label>
+            <div class="card-row">
+              <button class="btn ghost" id="btnOpenRoot">打开目录</button>
+              <button class="btn ghost" id="btnChangeRoot">更改目录</button>
+            </div>
+            <p class="hint">系统镜像、虚拟硬盘、备份、日志都放在这个目录里。默认是 <b>D:\AndroidPad</b>。</p>
+          </div>
+
+          <div class="card">
+            <h3>键位映射</h3>
+            <p class="hint">键盘按键可以映射成 Android 按键，也可以映射成“按住屏幕某个坐标”，用来玩触屏游戏。</p>
+            <div id="keymapList" class="keymap-list"></div>
+            <div class="card-row">
+              <button class="btn ghost" id="btnAddKey">添加键位</button>
+              <button class="btn ghost" id="btnResetKey">恢复默认</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- 日志 ---------------- -->
+      <section class="view" data-view="logs">
+        <div class="stage-head">
+          <div class="head-left">
+            <h1>日志</h1>
+            <p class="sub">出问题时，把这里的最后几十行发我就能定位</p>
+          </div>
+          <div class="head-right">
+            <button class="btn ghost" id="btnOpenLogs">打开日志目录</button>
+            <button class="btn ghost" id="btnClearLogs">清空显示</button>
+          </div>
+        </div>
+        <div class="logbox" id="logBox"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================= 初始化向导 ======================= -->
+  <div class="overlay" id="wizard" hidden>
+    <div class="wizard">
+      <div class="wz-side">
+        <div class="wz-brand">Android Pad</div>
+        <ol class="wz-steps" id="wzSteps">
+          <li data-step="1" class="active"><b>1</b><span>选择机型与系统</span></li>
+          <li data-step="2"><b>2</b><span>下载并安装引擎</span></li>
+          <li data-step="3"><b>3</b><span>创建虚拟硬盘</span></li>
+          <li data-step="4"><b>4</b><span>安装 Android 系统</span></li>
+        </ol>
+        <div class="wz-foot">
+          <p>全部文件默认保存在</p>
+          <code id="wzRoot">D:\AndroidPad</code>
+        </div>
+      </div>
+
+      <div class="wz-main">
+        <button class="wz-close" id="wzClose">×</button>
+
+        <!-- 步骤 1 -->
+        <div class="wz-page active" data-page="1">
+          <h2>先选一台平板</h2>
+          <p class="wz-desc">界面会按你选的机型比例显示。系统镜像决定 Android 版本。</p>
+
+          <div class="model-row" id="modelRow">
+            <button class="model-card active" data-model="pad-11">
+              <div class="model-art art-pad"></div>
+              <b>平板 11.6"</b><small>7:5 · 240 dpi</small>
+            </button>
+            <button class="model-card" data-model="pad-12">
+              <div class="model-art art-pad2"></div>
+              <b>平板 12.1"</b><small>7:5 · 260 dpi</small>
+            </button>
+            <button class="model-card" data-model="pad-12-pro">
+              <div class="model-art art-pro"></div>
+              <b>平板 12.1" Pro</b><small>7:5 · 250 dpi</small>
+            </button>
+          </div>
+
+          <div class="img-list" id="imgList"></div>
+          <p class="wz-note" id="imgNote"></p>
+
+          <div class="wz-actions">
+            <button class="btn primary" id="wzNext1">下一步</button>
+          </div>
+        </div>
+
+        <!-- 步骤 2 -->
+        <div class="wz-page" data-page="2">
+          <h2>下载虚拟机引擎</h2>
+          <p class="wz-desc">需要两个开源组件，下载后自动安装到数据目录，不写系统盘、不改注册表。</p>
+
+          <div class="dl-item" data-task="qemu">
+            <div class="dl-head"><b>QEMU 引擎</b><span class="dl-size">约 190 MB</span></div>
+            <div class="bar"><i></i></div>
+            <div class="dl-state">等待开始</div>
+          </div>
+          <div class="dl-item" data-task="adb">
+            <div class="dl-head"><b>Android 调试桥（adb）</b><span class="dl-size">约 8 MB</span></div>
+            <div class="bar"><i></i></div>
+            <div class="dl-state">等待开始</div>
+          </div>
+          <div class="dl-item" data-task="image">
+            <div class="dl-head"><b>Android 系统镜像</b><span class="dl-size" id="imgSize">约 2.1 GB</span></div>
+            <div class="bar"><i></i></div>
+            <div class="dl-state">等待开始</div>
+          </div>
+
+          <div class="manual-box">
+            <p>下载太慢？可以手动下载后用「选择本地文件」导入：</p>
+            <div class="card-row">
+              <button class="btn small ghost" id="btnManualQemu">已有 QEMU 安装包</button>
+              <button class="btn small ghost" id="btnManualImage">已有系统镜像</button>
+            </div>
+          </div>
+
+          <div class="wz-actions">
+            <button class="btn ghost" id="wzBack2">上一步</button>
+            <button class="btn primary" id="wzStartDl">开始下载</button>
+            <button class="btn primary" id="wzNext2" hidden>下一步</button>
+          </div>
+        </div>
+
+        <!-- 步骤 3 -->
+        <div class="wz-page" data-page="3">
+          <h2>创建虚拟硬盘</h2>
+          <p class="wz-desc">动态分配的 qcow2 镜像，写多少占多少。装完系统大约占用 8–12 GB。</p>
+          <div class="disk-visual">
+            <div class="disk-bar"><i id="diskFill"></i></div>
+            <div class="disk-text"><span id="diskText">尚未创建</span></div>
+          </div>
+          <label class="field"><span>容量</span><input type="number" id="wzDiskSize" value="32" min="8" max="256" /></label>
+          <div class="wz-actions">
+            <button class="btn ghost" id="wzBack3">上一步</button>
+            <button class="btn primary" id="wzCreateDisk">创建并进入安装</button>
+          </div>
+        </div>
+
+        <!-- 步骤 4 -->
+        <div class="wz-page" data-page="4">
+          <h2 id="wz4Title">安装 Android 系统</h2>
+          <p class="wz-desc" id="wz4Desc">画面已经出现在左侧平板里。跟着下面 5 步点，装完就永久保存在虚拟硬盘里。</p>
+
+          <div class="guide" id="guideBliss">
+            <div class="guide-step active" data-g="1">
+              <b>1</b>
+              <div><p>等待启动菜单出现，选 <code>Installation</code> 那一项</p><small>用下面的方向键 + 回车选择</small></div>
+              <button class="btn tiny ghost" data-send="down">↓</button>
+              <button class="btn tiny primary" data-send="enter">回车</button>
+            </div>
+            <div class="guide-step" data-g="2">
+              <b>2</b>
+              <div><p>进入分区界面：<code>Create/Modify partitions</code> → <code>No</code>（不用 GPT）</p><small>然后 New → Primary → 回车用全部空间</small></div>
+              <button class="btn tiny ghost" data-send="enter">回车</button>
+            </div>
+            <div class="guide-step" data-g="3">
+              <b>3</b>
+              <div><p>在 cfdisk 里：<code>Bootable</code> → <code>Write</code> → 输入 <code>yes</code> → <code>Quit</code></p><small>这一步是把分区表写进硬盘</small></div>
+              <button class="btn tiny ghost" data-send="enter">回车</button>
+            </div>
+            <div class="guide-step" data-g="4">
+              <b>4</b>
+              <div><p>选择 <code>sda1</code> → 格式化成 <code>ext4</code> → <code>Yes</code> 确认</p><small>之后会问是否安装 GRUB 和 /system 读写，都选 <code>Yes</code></small></div>
+              <button class="btn tiny ghost" data-send="enter">回车</button>
+            </div>
+            <div class="guide-step" data-g="5">
+              <b>5</b>
+              <div><p>看到 <code>Installation completed</code> 就好了，点下面的完成按钮</p><small>之后每次启动都从硬盘引导，不用再进安装器</small></div>
+              <button class="btn tiny primary btn-install-done" id="btnInstallDone">我装好了</button>
+            </div>
+          </div>
+
+          <div class="guide" id="guideCapiva" hidden>
+            <div class="guide-step active" data-g="1">
+              <b>1</b>
+              <div><p>等它自己进 live 桌面（第一次启动 1–3 分钟，黑屏是正常的）</p><small>看到桌面 / 任务栏就说明起来了</small></div>
+            </div>
+            <div class="guide-step" data-g="2">
+              <b>2</b>
+              <div><p>打开应用列表里的 <code>PcInstaller</code>，点 <code>Install</code></p><small>中文界面里叫「安装到本机」之类，总之是往磁盘装</small></div>
+            </div>
+            <div class="guide-step" data-g="3">
+              <b>3</b>
+              <div><p>目标磁盘选那块 <b>32 GB QEMU HARDDISK</b></p><small>别选到 SD 卡 / live 分区；提示要格式化就同意</small></div>
+            </div>
+            <div class="guide-step" data-g="4">
+              <b>4</b>
+              <div><p>等进度条走完，点 <code>Reboot</code>，然后点下面的「我装好了」</p><small>之后从硬盘引导，不会再进 live</small></div>
+              <button class="btn tiny primary btn-install-done" id="btnInstallDone2">我装好了</button>
+            </div>
+            <div class="guide-step" data-g="5">
+              <b>5</b>
+              <div><p>万一 PcInstaller 的界面跟这里不一样，按屏幕上的英文/中文提示走</p><small>原则只有一条：把系统装进那块 32 GB 虚拟硬盘</small></div>
+            </div>
+          </div>
+
+          <div class="keypad">
+            <button data-send="up">↑</button>
+            <button data-send="down">↓</button>
+            <button data-send="left">←</button>
+            <button data-send="right">→</button>
+            <button data-send="enter">回车</button>
+            <button data-send="tab">Tab</button>
+            <button data-send="space">空格</button>
+            <button data-send="esc">Esc</button>
+            <button data-send="y">Y</button>
+            <button data-send="n">N</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加键位弹窗 -->
+  <div class="overlay" id="keyDlg" hidden>
+    <div class="dialog">
+      <h3>添加键位</h3>
+      <label class="field"><span>键盘按键</span><input id="kdKey" placeholder="按一下要绑定的键，例如 W" /></label>
+      <label class="field"><span>动作</span>
+        <select id="kdAction">
+          <option value="keycode">Android 按键</option>
+          <option value="touch">按住屏幕坐标</option>
+        </select>
+      </label>
+      <label class="field" id="kdCodeWrap"><span>按键码</span>
+        <select id="kdCode">
+          <option value="4">返回 (4)</option>
+          <option value="3">主页 (3)</option>
+          <option value="187">最近任务 (187)</option>
+          <option value="19">方向上 (19)</option>
+          <option value="20">方向下 (20)</option>
+          <option value="21">方向左 (21)</option>
+          <option value="22">方向右 (22)</option>
+          <option value="23">确定 (23)</option>
+          <option value="62">空格 (62)</option>
+          <option value="66">回车 (66)</option>
+        </select>
+      </label>
+      <div class="grid2" id="kdTouchWrap" hidden>
+        <label class="field"><span>X 坐标</span><input type="number" id="kdX" value="0" /></label>
+        <label class="field"><span>Y 坐标</span><input type="number" id="kdY" value="0" /></label>
+      </div>
+      <p class="hint" id="kdHint">坐标是画面像素坐标，可以在屏幕上点一下自动取点。</p>
+      <div class="card-row end">
+        <button class="btn ghost" id="kdCancel">取消</button>
+        <button class="btn primary" id="kdOk">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <div class="drag-mask" id="dragMask"><div>松开即可安装 APK</div></div>
+</div>
+
+<script src="js/guard.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

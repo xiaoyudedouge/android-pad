@@ -1,0 +1,45 @@
+{
+  "name": "android-pad",
+  "productName": "Android Pad 模拟器",
+  "version": "1.4.0",
+  "description": "Android Pad 模拟器 —— 在 Windows 上运行平板级 Android 系统，支持键盘鼠标、应用与数据导入",
+  "main": "src/main/main.js",
+  "author": {
+    "name": "Android Pad Team"
+  },
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win dir --x64"
+  },
+  "build": {
+    "appId": "com.androidpad.emulator",
+    "productName": "Android Pad 模拟器",
+    "copyright": "Copyright © 2026 Android Pad",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Android-Pad-Setup-${version}.${ext}",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "ws": "^8.18.0",
+    "@novnc/novnc": "^1.5.0"
+  },
+  "dependencies": {}
+}

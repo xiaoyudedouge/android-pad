@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+dist/
+out/
+
+# 本地工具链（预编译的 NSIS，体积大且可自行下载）
+.tools/
+
+# 运行时数据与日志
+*.log
+config.json
+ColorOSPad/
+AndroidPad/
+Data/
+Images/
+Backups/
+Downloads/
+Screenshots/
+
+# Windows / 编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
