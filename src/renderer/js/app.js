@@ -751,6 +751,26 @@ function bindWizard() {
   $('#wzNext2').onclick = () => goStep(3);
   $('#wzBack3').onclick = () => goStep(2);
 
+  /* 迅雷接力 */
+  const viaXunlei = async (id) => {
+    const r = await cp.setup.thunder(id);
+    if (!r || !r.thunder) { toast('取下载地址失败', 'err'); return; }
+    const res = await cp.openUrl(r.thunder);
+    if (res && res.ok) {
+      toast(`已交给迅雷下载 ${r.name}`, 'ok', 6000);
+    } else {
+      await cp.copy(r.thunder);
+      toast('没检测到迅雷：链接已复制，到迅雷「新建任务」粘贴即可', 'warn', 9000);
+    }
+  };
+  $('#btnXlQemu').onclick = () => viaXunlei('qemu');
+  $('#btnXlImage').onclick = () => viaXunlei(state.imgSource || 'bliss15');
+  $('#btnCopyLink').onclick = async () => {
+    const r = await cp.setup.thunder(state.imgSource || 'bliss15');
+    await cp.copy(r.url);
+    toast('镜像直链已复制到剪贴板', 'ok');
+  };
+
   $('#btnManualQemu').onclick = async () => {
     const f = await cp.dialogOpen({ properties: ['openFile'], filters: [{ name: '安装包', extensions: ['exe'] }] });
     if (!f) return;

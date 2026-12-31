@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, protocol, net } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, protocol, net, clipboard } = require('electron');
 const { pathToFileURL } = require('url');
 const fs = require('fs');
 const path = require('path');
@@ -311,6 +311,21 @@ function registerIpc() {
     return r.canceled ? null : r.filePaths[0];
   });
   ipcMain.handle('shell:open', (e, target) => shell.openPath(target));
+
+  /* 迅雷接力：把下载地址转成 thunder:// 交给迅雷客户端 */
+  const thunderOf = (url) => 'thunder://' + Buffer.from('AA' + url + 'ZZ').toString('base64');
+  ipcMain.handle('setup:thunder', (e, id) => {
+    const img = SOURCES.images.find((i) => i.id === id);
+    const url = id === 'qemu' ? SOURCES.qemu.urls[0] : (img || SOURCES.images[0]).urls[0];
+    return { url, thunder: thunderOf(url), name: id === 'qemu' ? SOURCES.qemu.fileName : (img || SOURCES.images[0]).fileName };
+  });
+  ipcMain.handle('shell:url', (e, url) => {
+    const u = String(url || '');
+    // 只放行 thunder 与 http(s)，其它协议一律拒绝
+    if (!/^(thunder|https?):/i.test(u)) return { ok: false, error: '协议不受支持' };
+    return shell.openExternal(u).then(() => ({ ok: true })).catch((err) => ({ ok: false, error: err.message }));
+  });
+  ipcMain.handle('clipboard:write', (e, text) => { clipboard.writeText(String(text || '')); return true; });
   ipcMain.handle('shell:show', (e, target) => shell.showItemInFolder(target));
   ipcMain.handle('win:min', () => win && win.minimize());
   ipcMain.handle('win:max', () => { if (!win) return; win.isMaximized() ? win.unmaximize() : win.maximize(); });

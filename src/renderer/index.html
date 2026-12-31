@@ -367,7 +367,13 @@
           </div>
 
           <div class="manual-box">
-            <p>下载太慢？可以手动下载后用「选择本地文件」导入：</p>
+            <p><b>嫌慢就用迅雷下</b>：点下面的按钮会把地址直接交给迅雷（多线程、能续传），下完用「已有…」导入即可。</p>
+            <div class="card-row">
+              <button class="btn small primary" id="btnXlQemu">迅雷下载引擎</button>
+              <button class="btn small primary" id="btnXlImage">迅雷下载镜像</button>
+              <button class="btn small ghost" id="btnCopyLink">复制镜像直链</button>
+            </div>
+            <p class="hint" id="xlHint">没装迅雷也没关系：点完会把 thunder 链接复制到剪贴板，到迅雷里「新建任务 → 粘贴」就行。</p>
             <div class="card-row">
               <button class="btn small ghost" id="btnManualQemu">已有 QEMU 安装包</button>
               <button class="btn small ghost" id="btnManualImage">已有系统镜像</button>

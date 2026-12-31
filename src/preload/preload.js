@@ -32,6 +32,7 @@ const api = {
     adb: () => invoke('setup:adb'),
     image: (id) => invoke('setup:image', id),
     localImage: (file) => invoke('setup:local-image', file),
+    thunder: (id) => invoke('setup:thunder', id),
     createDisk: () => invoke('setup:create-disk'),
     finish: () => invoke('setup:finish'),
   },
@@ -85,6 +86,8 @@ const api = {
   shot: () => invoke('shot:capture'),
   dialogOpen: (opts) => invoke('dialog:open', opts),
   openPath: (p) => invoke('shell:open', p),
+  openUrl: (u) => invoke('shell:url', u),
+  copy: (t) => invoke('clipboard:write', t),
   showItem: (p) => invoke('shell:show', p),
   win: {
     min: () => invoke('win:min'),
