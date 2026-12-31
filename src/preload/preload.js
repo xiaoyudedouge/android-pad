@@ -34,6 +34,7 @@ const api = {
     localImage: (file) => invoke('setup:local-image', file),
     createDisk: () => invoke('setup:create-disk'),
     finish: () => invoke('setup:finish'),
+    thunder: (id) => invoke('setup:thunder', id),
   },
 
   /* 引擎 */
