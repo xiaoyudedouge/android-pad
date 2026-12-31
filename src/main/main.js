@@ -312,7 +312,7 @@ function registerIpc() {
   });
   ipcMain.handle('shell:open', (e, target) => shell.openPath(target));
 
-  /* 迅雷接力：把下载地址转成 thunder:// 交给迅雷客户端 */
+  /* 迅雷接力：把下载地址转成 thunder:// 交给迅雷客户端（保留，作为内置引擎之外的备选） */
   const thunderOf = (url) => 'thunder://' + Buffer.from('AA' + url + 'ZZ').toString('base64');
   ipcMain.handle('setup:thunder', (e, id) => {
     const img = SOURCES.images.find((i) => i.id === id);

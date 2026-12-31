@@ -254,6 +254,14 @@
               </select>
             </label>
             <label class="field"><span>虚拟硬盘大小 (GB)</span><input type="number" id="inpDisk" min="8" max="256" /></label>
+            <label class="field">
+              <span>下载线程数</span>
+              <select id="selThreads">
+                <option value="8">8 线程（省带宽）</option>
+                <option value="16">16 线程（默认）</option>
+                <option value="32">32 线程（极限）</option>
+              </select>
+            </label>
             <div class="accel-line" id="accelInfo">正在检测加速器…</div>
           </div>
 
@@ -367,17 +375,18 @@
           </div>
 
           <div class="manual-box">
-            <p><b>嫌慢就用迅雷下</b>：点下面的按钮会把地址直接交给迅雷（多线程、能续传），下完用「已有…」导入即可。</p>
+            <p><b>内置下载已经是多镜像并行</b>：默认 16 条连接 + 同时挂 5 个镜像分段拉，断了按段续传、某个镜像掉速自动换下一个 —— 不装任何下载器也能跑满带宽。<span class="hint-inline">线程数可在「设置 → 性能」里改（8 / 16 / 32）。嫌它慢再用上面的迅雷按钮。</span></p>
             <div class="card-row">
               <button class="btn small primary" id="btnXlQemu">迅雷下载引擎</button>
               <button class="btn small primary" id="btnXlImage">迅雷下载镜像</button>
               <button class="btn small ghost" id="btnCopyLink">复制镜像直链</button>
             </div>
-            <p class="hint" id="xlHint">没装迅雷也没关系：点完会把 thunder 链接复制到剪贴板，到迅雷里「新建任务 → 粘贴」就行。</p>
+            <p class="hint" id="xlHint">点迅雷按钮把地址交给迅雷（多线程 + 续传）；没装迅雷时会自动把 thunder 链接复制到剪贴板，到迅雷「新建任务 → 粘贴」即可。</p>
             <div class="card-row">
               <button class="btn small ghost" id="btnManualQemu">已有 QEMU 安装包</button>
               <button class="btn small ghost" id="btnManualImage">已有系统镜像</button>
             </div>
+            <p class="hint" id="xlHint">想用别的下载器（IDM / aria2 / 浏览器）也可以：复制直链丢进去，下完点「已有…」导入。</p>
           </div>
 
           <div class="wz-actions">

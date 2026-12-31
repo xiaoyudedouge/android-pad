@@ -87,6 +87,10 @@ const DEFAULTS = {
     mode: 'qemu',                // qemu | external（连接已有模拟器/真机）
     externalAddr: '127.0.0.1:5555',
   },
+  download: {
+    threads: 16,                 // 分段并发数：4 | 8 | 16 | 32（16 默认）
+    autoSwitch: true,            // 源太慢时自动换下一个镜像
+  },
   ui: {
     wallpaper: 'wall-1',
     frameScale: 'fit',

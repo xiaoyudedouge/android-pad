@@ -13,6 +13,12 @@ const { P, get, save } = require('./config');
 
 const isWin = process.platform === 'win32';
 
+/** 下载线程数：跟随设置，范围收在 1–32 */
+function dlThreads() {
+  const n = Number((get().download || {}).threads) || 16;
+  return Math.max(1, Math.min(32, n));
+}
+
 function qemuExe() { return path.join(P.qemuDir, isWin ? 'qemu-system-x86_64.exe' : 'qemu-system-x86_64'); }
 function adbExe() { return path.join(P.adbDir, isWin ? 'adb.exe' : 'adb'); }
 
@@ -32,6 +38,8 @@ function status() {
     root: P.root,
     images: SOURCES.images.map((i) => ({ id: i.id, name: i.name, android: i.android, desc: i.desc, size: i.size })),
     sourceId: cfg.system.sourceId,
+    imageUrls: SOURCES.images.reduce((a, i) => { a[i.id] = i.urls[0]; return a; }, {}),
+    threads: dlThreads(),
   };
 }
 
@@ -41,7 +49,7 @@ async function installQemu(onProgress, token) {
   fs.mkdirSync(P.downloads, { recursive: true });
   const dest = path.join(P.downloads, SOURCES.qemu.fileName);
   if (!fs.existsSync(dest) || fs.statSync(dest).size < SOURCES.qemu.minSize) {
-    await download({ urls: SOURCES.qemu.urls, dest, minSize: SOURCES.qemu.minSize, onProgress, token });
+    await download({ urls: SOURCES.qemu.urls, dest, minSize: SOURCES.qemu.minSize, onProgress, token, threads: dlThreads() });
   }
   log.info('setup', `QEMU 安装包就绪：${dest}`);
 
@@ -121,7 +129,7 @@ async function installAdb(onProgress, token) {
   fs.mkdirSync(P.downloads, { recursive: true });
   const dest = path.join(P.downloads, SOURCES.adb.fileName);
   if (!fs.existsSync(dest) || fs.statSync(dest).size < SOURCES.adb.minSize) {
-    await download({ urls: SOURCES.adb.urls, dest, minSize: SOURCES.adb.minSize, onProgress, token });
+    await download({ urls: SOURCES.adb.urls, dest, minSize: SOURCES.adb.minSize, onProgress, token, threads: dlThreads() });
   }
   fs.mkdirSync(P.adbDir, { recursive: true });
   log.info('setup', '解压 platform-tools');
@@ -141,7 +149,7 @@ async function downloadImage(sourceId, onProgress, token, mirrorIndex = 0) {
     return { ok: true, path: dest, skipped: true };
   }
   const urls = src.urls.slice(mirrorIndex).concat(src.urls.slice(0, mirrorIndex));
-  await download({ urls, dest, minSize: 100 * 1024 * 1024, onProgress, token });
+  await download({ urls, dest, minSize: 100 * 1024 * 1024, onProgress, token, threads: dlThreads() });
   save({ system: { sourceId, imagePath: dest, imageKind: src.kind } });
   log.info('setup', `系统镜像就绪：${dest}`);
   return { ok: true, path: dest };

@@ -351,6 +351,7 @@ function refreshSettings() {
   $('#selAccel').value = c.perf.accel;
   $('#selDiskMode').value = c.perf.diskMode;
   $('#inpDisk').value = c.perf.diskSizeGB;
+  if ($('#selThreads')) $('#selThreads').value = String((c.download && c.download.threads) || 8);
   $('#inpRoot').value = state.info.root;
   renderKeymap();
   cp.engine.accels().then((a) => {
@@ -671,6 +672,12 @@ function bindSettings() {
     toast('设置已保存，重启平板后生效');
   };
   ['#inpCpu', '#inpRam', '#selAccel', '#selDiskMode', '#inpDisk'].forEach((s) => ($(s).onchange = savePerf));
+  if ($('#selThreads')) {
+    $('#selThreads').onchange = async () => {
+      state.cfg = await cp.config.save({ download: { threads: Number($('#selThreads').value) || 8 } });
+      toast('下载线程数已保存，下次下载生效');
+    };
+  }
 
   $('#btnChangeRoot').onclick = () => toast('更换数据目录：请把整个 AndroidPad 文件夹剪切到目标盘，再从这里「更改目录」', 'warn', 6000);
 
@@ -751,7 +758,18 @@ function bindWizard() {
   $('#wzNext2').onclick = () => goStep(3);
   $('#wzBack3').onclick = () => goStep(2);
 
-  /* 迅雷接力 */
+  const elCopyLink = $('#btnCopyLink');
+  if (elCopyLink) {
+    elCopyLink.onclick = async () => {
+      const url = (state.setup && state.setup.imageUrls && state.setup.imageUrls[state.imgSource || 'bliss15'])
+        || (state.setup && state.setup.imageUrls && Object.values(state.setup.imageUrls)[0]) || '';
+      if (!url) { toast('取下载地址失败', 'err'); return; }
+      await cp.copy(url);
+      toast('镜像直链已复制到剪贴板', 'ok');
+    };
+  }
+
+  /* 迅雷接力（保留） */
   const viaXunlei = async (id) => {
     const r = await cp.setup.thunder(id);
     if (!r || !r.thunder) { toast('取下载地址失败', 'err'); return; }

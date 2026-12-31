@@ -32,7 +32,6 @@ const api = {
     adb: () => invoke('setup:adb'),
     image: (id) => invoke('setup:image', id),
     localImage: (file) => invoke('setup:local-image', file),
-    thunder: (id) => invoke('setup:thunder', id),
     createDisk: () => invoke('setup:create-disk'),
     finish: () => invoke('setup:finish'),
   },
