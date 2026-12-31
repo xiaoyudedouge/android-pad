@@ -7,11 +7,11 @@ SetCompressorDictSize 32
 
 !define APP_NAME "Android Pad 模拟器"
 !define APP_NAME_EN "AndroidPad"
-!define APP_VERSION "1.6.0"
+!define APP_VERSION "1.7.0"
 !define APP_PUBLISHER "Android Pad Team"
 !define APP_EXE "Android Pad 模拟器.exe"
 !define APP_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AndroidPad"
-!define DEFAULT_DIR "D:\AndroidPad\App"
+!define DEFAULT_DIR "E:\AndroidPad\App"
 
 Name "${APP_NAME}"
 BrandingText "${APP_NAME} ${APP_VERSION}"
@@ -42,7 +42,7 @@ VIAddVersionKey /LANG=2052 "CompanyName" "${APP_PUBLISHER}"
 !define MUI_FINISHPAGE_SHOWREADME ""
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 !define MUI_WELCOMEPAGE_TITLE "欢迎安装 ${APP_NAME}"
-!define MUI_WELCOMEPAGE_TEXT "这会在你的电脑上装一台 7:5 横置的 Android 平板模拟器。$\r$\n$\r$\n· 程序装到 D 盘，系统镜像、虚拟硬盘、备份也默认放在 D:\AndroidPad$\r$\n· 首次启动会下载开源的虚拟机引擎与 Android 系统镜像（共约 2.3 GB）$\r$\n· 不需要管理员权限，也不会修改系统盘里的任何东西"
+!define MUI_WELCOMEPAGE_TEXT "这会在你的电脑上装一台 7:5 横置的 Android 平板模拟器。$\r$\n$\r$\n· 程序装到 E 盘（没有 E 盘会自动退到 D 盘或系统盘），系统镜像、虚拟硬盘、备份也默认放在 E:\AndroidPad$\r$\n· 首次启动会下载开源的虚拟机引擎与 Android 系统镜像（共约 2.3 GB）$\r$\n· 不需要管理员权限，也不会修改系统盘里的任何东西"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -55,9 +55,17 @@ VIAddVersionKey /LANG=2052 "CompanyName" "${APP_PUBLISHER}"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
 Function .onInit
-  ; 没有 D 盘就退回到系统盘
-  IfFileExists "D:\*.*" +3 0
+  ; 已装过就沿用原目录；否则默认 E 盘，没有 E 退 D 盘，都没有退系统盘
+  ReadRegStr $0 HKCU "Software\AndroidPad" "InstallDir"
+  ${If} $0 != ""
+    StrCpy $INSTDIR $0
+  ${ElseIf} ${FileExists} "E:\*.*"
+    StrCpy $INSTDIR "E:\AndroidPad\App"
+  ${ElseIf} ${FileExists} "D:\*.*"
+    StrCpy $INSTDIR "D:\AndroidPad\App"
+  ${Else}
     StrCpy $INSTDIR "$LOCALAPPDATA\Programs\AndroidPad"
+  ${EndIf}
 FunctionEnd
 
 Section "主程序" SecMain
@@ -110,7 +118,8 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
 
   ; 数据目录单独问一句，避免误删几十 GB 的虚拟硬盘
-  MessageBox MB_YESNO|MB_ICONQUESTION "是否同时删除 D:\AndroidPad 里的系统镜像、虚拟硬盘和备份？$\r$\n$\r$\n选「否」会保留，方便以后重装时直接接着用。" IDNO keepData
+  MessageBox MB_YESNO|MB_ICONQUESTION "是否同时删除数据目录里的系统镜像、虚拟硬盘和备份？（默认 E:\AndroidPad，老版本可能在 D:\AndroidPad）$\r$\n$\r$\n选「否」会保留，方便以后重装时直接接着用。" IDNO keepData
+    RMDir /r "E:\AndroidPad"
     RMDir /r "D:\AndroidPad"
   keepData:
 SectionEnd

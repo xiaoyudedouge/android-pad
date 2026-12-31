@@ -235,6 +235,7 @@ async function takeShot() {
 /* ------------------------------- 引擎 ------------------------------- */
 async function refreshSetup() {
   state.setup = await cp.setup.status();
+  if ($('#wzRoot') && state.setup && state.setup.root) $('#wzRoot').textContent = state.setup.root;
   updateDeviceHead();
   updateChips();
 }
@@ -353,6 +354,7 @@ function refreshSettings() {
   $('#inpDisk').value = c.perf.diskSizeGB;
   if ($('#selThreads')) $('#selThreads').value = String((c.download && c.download.threads) || 8);
   $('#inpRoot').value = state.info.root;
+  if ($('#wzRoot') && state.info && state.info.root) $('#wzRoot').textContent = state.info.root;
   renderKeymap();
   cp.engine.accels().then((a) => {
     const parts = [];

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * 路径与配置管理
- * 设计要点：所有用户数据默认落在 D 盘（D:\AndroidPad），
+ * 设计要点：所有用户数据默认落在 E 盘（E:\AndroidPad），
  * 可以在设置里改成其它盘符，改完立即生效并迁移“索引”（不迁移大文件，避免误删）。
  */
 const fs = require('fs');
@@ -10,10 +10,10 @@ const path = require('path');
 
 const isWin = process.platform === 'win32';
 
-/** 候选根目录：优先 D 盘，其次 E、C */
+/** 候选根目录：优先 E 盘，没有 E 退 D，再退其它盘 */
 function pickDefaultRoot() {
   if (!isWin) return path.join(os.homedir(), 'AndroidPad-dev');
-  const candidates = ['D:\\', 'E:\\', 'F:\\', 'C:\\'];
+  const candidates = ['E:\\', 'D:\\', 'F:\\', 'C:\\'];
   for (const drive of candidates) {
     try {
       if (fs.existsSync(drive)) return path.join(drive, 'AndroidPad');
@@ -22,7 +22,24 @@ function pickDefaultRoot() {
   return path.join('C:\\', 'AndroidPad');
 }
 
-const DEFAULT_ROOT = pickDefaultRoot();
+/**
+ * 老用户兼容：1.7.0 之前默认落在 D:\AndroidPad。
+ * 若 E 盘还没有数据、而 D:\AndroidPad 里有配置，就沿用旧目录，避免“升级后镜像/硬盘找不到”。
+ */
+function pickRootWithLegacy() {
+  const fresh = pickDefaultRoot();
+  if (!isWin) return fresh;
+  try {
+    if (fs.existsSync(path.join(fresh, 'config.json'))) return fresh;
+    const legacy = 'D:\\AndroidPad';
+    if (legacy !== fresh && fs.existsSync(path.join(legacy, 'config.json'))) {
+      return legacy;
+    }
+  } catch (_) { /* ignore */ }
+  return fresh;
+}
+
+const DEFAULT_ROOT = pickRootWithLegacy();
 
 const P = {
   root: DEFAULT_ROOT,
@@ -170,4 +187,4 @@ function save(patch) {
 
 function get() { return load(); }
 
-module.exports = { P, ensureDirs, setRoot, load, get, save, DEFAULTS, isWin, pickDefaultRoot };
+module.exports = { P, ensureDirs, setRoot, load, get, save, DEFAULTS, isWin, pickDefaultRoot, pickRootWithLegacy };
