@@ -241,9 +241,12 @@ class Emulator extends EventEmitter {
     a.push('-qmp', `tcp:127.0.0.1:${this.info.qmpPort},server=on,wait=off`);
 
     if (audio) {
-      a.push('-device', 'intel-hda');
-      a.push('-device', 'hda-duplex');
+      // audiodev 必须先定义、再由设备用 audiodev= 引用；
+      // 以前把 -audiodev 放在 -device 之后且 hda-duplex 没写 audiodev=，
+      // QEMU 会直接报 “no default audio driver available” 退出，整台虚拟机起不来。
       a.push('-audiodev', 'dsound,id=snd0');
+      a.push('-device', 'intel-hda');
+      a.push('-device', 'hda-duplex,audiodev=snd0');
     }
 
     return a;

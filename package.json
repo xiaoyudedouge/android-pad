@@ -1,7 +1,7 @@
 {
   "name": "android-pad",
   "productName": "Android Pad 模拟器",
-  "version": "1.7.2",
+  "version": "1.7.4",
   "description": "Android Pad 模拟器 —— 在 Windows 上运行平板级 Android 系统，支持键盘鼠标、应用与数据导入",
   "main": "src/main/main.js",
   "author": {

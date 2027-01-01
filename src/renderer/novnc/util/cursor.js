@@ -106,7 +106,9 @@ export default class Cursor {
     }
 
     clear() {
-        this._target.style.cursor = 'none';
+        // 远端没有下发光标形状时不要把本地鼠标指针也藏掉（藏掉就变成盲点了），
+        // 退回到系统默认箭头，等远端真正送来光标图再换回去。
+        this._target.style.cursor = 'default';
         this._canvas.width = 0;
         this._canvas.height = 0;
         this._position.x = this._position.x + this._hotSpot.x;
