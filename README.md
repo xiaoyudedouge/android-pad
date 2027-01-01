@@ -1,4 +1,4 @@
-# Android Pad 模拟器 1.7.1
+# Android Pad 模拟器 1.7.2
 
 在 Windows 上开一台 7:5 横置的 Android 平板。键盘鼠标直接操作、APK 拖进去就装、应用数据可以导出导入，所有文件默认放 E 盘（没有 E 盘自动退 D 盘，再退系统盘）。
 
@@ -48,13 +48,13 @@
 
 ## 三、安装
 
-**安装版（推荐）**：双击 `Android-Pad-Setup-1.7.1.exe`
+**安装版（推荐）**：双击 `Android-Pad-Setup-1.7.2.exe`
 
 - 默认装到 `E:\AndroidPad\App`；没有 E 盘退 `D:\AndroidPad\App`，再没有就退系统盘的用户目录
 - 不需要管理员权限，不写系统盘、不改注册表（除了一条卸载信息在 HKCU）
 - 自动创建桌面和开始菜单快捷方式
 
-**免安装版**：解压 `Android-Pad-1.7.1-portable.zip`，双击 `Android Pad 模拟器.exe`
+**免安装版**：解压 `Android-Pad-1.7.2-portable.zip`，双击 `Android Pad 模拟器.exe`
 
 > 两个版本的 exe 图标可能还是 Electron 默认图标（Linux 环境打包改不了 exe 内嵌图标），但桌面快捷方式和安装程序里都是银底蓝屏的平板图标。
 >
@@ -234,7 +234,7 @@ A：软件虚拟的 GPU 跑不动大型 3D 游戏，日常应用、阅读、视�
 
 ---
 
-版本 1.7.1 · 2026-12
+版本 1.7.2 · 2026-12
 
 ---
 

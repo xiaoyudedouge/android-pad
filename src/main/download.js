@@ -394,6 +394,38 @@ async function probeAll(urls) {
   return { mirrors: pool, total: best.total };
 }
 
+/** 已保留的进度百分比（按段内已落盘字节求和，part 是预分配的不能看体积） */
+function keptPercent(partFile, stateFile) {
+  try {
+    const st = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    if (!st || !st.total || !Array.isArray(st.segs)) return 0;
+    const done = st.segs.reduce((a, s) => a + (s.done || 0), 0);
+    return Math.min(99, Math.floor((done / st.total) * 100));
+  } catch (_) { return 0; }
+}
+
+/** 把预分配的 part 截断成「从头连续的一段」，让单连接续传能正确接着下（不丢前面前缀） */
+function truncateToPrefix(partFile, stateFile) {
+  try {
+    const st = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    if (!st || !Array.isArray(st.segs)) return 0;
+    const segs = st.segs.slice().sort((a, b) => a.start - b.start);
+    let prefix = 0;
+    for (const s of segs) {
+      if (s.start > prefix) break;
+      const end = s.start + (s.done || 0);
+      if (end > prefix) prefix = end;
+      if (end < s.end + 1) break;
+    }
+    if (prefix > 0 && fs.existsSync(partFile)) {
+      const fd = fs.openSync(partFile, 'r+');
+      try { fs.ftruncateSync(fd, prefix); } finally { fs.closeSync(fd); }
+    }
+    try { fs.unlinkSync(stateFile); } catch (_) { /* ignore */ }
+    return prefix;
+  } catch (_) { return 0; }
+}
+
 async function download({ urls, dest, onProgress, minSize = 0, token = {}, threads = 16 }) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const partFile = dest + '.part';
@@ -428,21 +460,39 @@ async function download({ urls, dest, onProgress, minSize = 0, token = {}, threa
     return { path: dest, bytes: size };
   };
 
+  let tryAgain = true;
   try {
     if (token.cancelled) throw new Error('已取消');
-    const multi = await tryMulti();
-    if (multi) return multi;
+    // 多镜像分段失败不再清空进度：重试两轮，段内各自按已落盘字节续传
+    for (let round = 0; round < 3; round += 1) {
+      try {
+        const multi = await tryMulti();
+        if (multi) return multi;
+        break;
+      } catch (e) {
+        if (token.cancelled || e.message === '已取消') throw new Error('已取消');
+        if (e.code === 'RANGE_IGNORED') throw e;
+        lastErr = e;
+        const pct = keptPercent(partFile, stateFile);
+        log.warn('download', `多镜像分段失败（第${round + 1}轮）-> ${e.message}` + (pct ? `，已保留 ${pct}% 进度` : ''));
+        if (round < 2) await new Promise((r) => setTimeout(r, 3000 * (round + 1)));
+      }
+    }
   } catch (e) {
     if (token.cancelled || e.message === '已取消') throw new Error('已取消');
+    if (e.code !== 'RANGE_IGNORED') lastErr = lastErr || e;
     if (e.code === 'RANGE_IGNORED') {
       log.warn('download', '服务器忽略 Range，退化单连接');
       for (const f of [partFile, stateFile]) { try { fs.unlinkSync(f); } catch (_) { /* ignore */ } }
+      tryAgain = true;
     } else {
-      lastErr = e;
-      log.warn('download', `多镜像分段失败 -> ${e.message}，改单连接兜底`);
-      for (const f of [partFile, stateFile]) { try { fs.unlinkSync(f); } catch (_) { /* ignore */ } }
+      // 分段彻底不通：把 part 截到「连续前缀」，保证单连接续传口径一致，绝不整包重下
+      const prefix = truncateToPrefix(partFile, stateFile);
+      log.warn('download', `多镜像分段不可用 -> 改单连接兜底，本轮沿用 ${(prefix / MB).toFixed(1)}MB`);
+      tryAgain = true;
     }
   }
+  if (!tryAgain) throw lastErr || new Error('下载失败');
 
   for (let i = 0; i < urls.length; i += 1) {
     const url = urls[i];
@@ -459,7 +509,9 @@ async function download({ urls, dest, onProgress, minSize = 0, token = {}, threa
       log.warn('download', `地址失败 ${url} -> ${e.message}`);
     }
   }
-  throw lastErr || new Error('所有下载地址都失败了');
+  // 全部地址都失败：part 与 part.json 一律保留，用户点「重试」能接着下，不从头再来
+  const why = lastErr ? lastErr.message : '未知原因';
+  throw new Error(`${why}（进度已保留，点「重试」可续传）`);
 }
 
 function head(url) {
