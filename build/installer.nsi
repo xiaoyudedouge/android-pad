@@ -7,7 +7,7 @@ SetCompressorDictSize 32
 
 !define APP_NAME "Android Pad 模拟器"
 !define APP_NAME_EN "AndroidPad"
-!define APP_VERSION "1.7.4"
+!define APP_VERSION "1.7.5"
 !define APP_PUBLISHER "Android Pad Team"
 !define APP_EXE "Android Pad 模拟器.exe"
 !define APP_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AndroidPad"

@@ -90,7 +90,7 @@ function updateChips() {
   $('#btnPowerText').textContent = running ? '关机' : (state.engine.state === 'starting' ? '启动中…' : '启动');
   $('#btnPower').disabled = ['starting', 'stopping', 'preparing'].includes(state.engine.state);
   $('#footStat').textContent = running
-    ? (ready ? `运行中 · VNC ${state.engine.wsPort || ''} · ADB 127.0.0.1:${state.engine.adbPort || ''}` : '系统启动中，画面会在几十秒内出现…')
+    ? `运行中 · VNC ${state.engine.wsPort || ''} · ${ready ? `ADB 127.0.0.1:${state.engine.adbPort || ''}` : 'ADB 未连接'}`
     : (state.engine.state === 'error' ? '启动失败，请查看日志' : '就绪');
   $('#tablet').hidden = !running;
   $('#quickbar').hidden = !running;
@@ -113,9 +113,25 @@ function disconnectScreen() {
   }
 }
 
-function connectScreen() {
+/* 把平板外框的长宽比对齐到系统实际分辨率，避免上下／左右出现大黑边、画面显得很小 */
+function fitFrameToScreen(w, h) {
+  if (!w || !h) return;
+  const tab = $('#tablet');
+  if (!tab) return;
+  const ratio = `${w} / ${h}`;
+  tab.style.aspectRatio = ratio;
+  tab.dataset.ratio = ratio;
+  state.lastScreenSize = { w, h };
+}
+
+function connectScreen(force = false) {
   const port = state.engine.wsPort;
   if (!port) return;
+  // 画面容器还 hidden 时建 RFB，canvas 会是 0×0，之后永远是黑的（要手动重载才出画面）
+  if ($('#tablet').hidden && !force) {
+    setTimeout(() => { if (!$('#tablet').hidden) connectScreen(); }, 250);
+    return;
+  }
   disconnectScreen();
   const el = $('#screen');
   el.innerHTML = '<div class="screen-hint" id="screenHint"><div class="pulse"></div><p>正在等待画面…</p></div>';
@@ -140,8 +156,22 @@ function connectScreen() {
     el.focus();
     rfb.focus();
     try {
-      state.lastScreenSize = { w: rfb._fbWidth || state.cfg.device.width, h: rfb._fbHeight || state.cfg.device.height };
+      fitFrameToScreen(rfb._fbWidth, rfb._fbHeight);
     } catch (_) { /* ignore */ }
+    // 画布还是 0 尺寸（容器隐藏/布局没算完）就重连一次，别让用户盯着黑屏
+    let tries = 0;
+    const fixCanvas = () => {
+      if (state.rfb !== rfb) return;
+      const cv = $('#screen canvas');
+      if (cv && cv.width > 0 && cv.height > 0) {
+        try { rfb.scaleViewport = false; rfb.scaleViewport = true; } catch (_) { /* ignore */ }
+        return;
+      }
+      if (--tries <= 0) { connectScreen(true); return; }
+      setTimeout(fixCanvas, 400);
+    };
+    tries = 8;
+    setTimeout(fixCanvas, 220);
   });
   rfb.addEventListener('disconnect', (e) => {
     state.rfb = null;
@@ -170,6 +200,11 @@ function bindScreenPicking() {
     },
     true
   );
+  // 双击画面 = 全屏放大／还原（和 F11 等价），鼠标和触屏都好用
+  $('#screen').addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    toggleFullscreenScreen();
+  });
 }
 
 /* ------------------------------- 快捷键 ------------------------------- */
