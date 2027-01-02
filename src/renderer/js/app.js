@@ -94,6 +94,7 @@ function updateChips() {
     : (state.engine.state === 'error' ? '启动失败，请查看日志' : '就绪');
   $('#tablet').hidden = !running;
   $('#quickbar').hidden = !running;
+  if (running) layoutFrame();
   $('#emptyState').hidden = running || (state.setup && state.setup.disk);
 }
 
@@ -118,10 +119,32 @@ function fitFrameToScreen(w, h) {
   if (!w || !h) return;
   const tab = $('#tablet');
   if (!tab) return;
-  const ratio = `${w} / ${h}`;
-  tab.style.aspectRatio = ratio;
-  tab.dataset.ratio = ratio;
   state.lastScreenSize = { w, h };
+  layoutFrame();
+}
+
+/* 按画面真实比例把平板框塞进可用区域：宽高都先算出来再落地，避免只按宽度算导致竖直方向溢出 */
+function layoutFrame() {
+  const tab = $('#tablet');
+  const area = $('#screenArea');
+  if (!tab || !area || tab.hidden) return;
+  const w0 = (state.lastScreenSize && state.lastScreenSize.w) || 1280;
+  const h0 = (state.lastScreenSize && state.lastScreenSize.h) || 800;
+  const ratio = w0 / h0;
+  const full = document.body.classList.contains('screen-only');
+  const availW = Math.max(240, area.clientWidth - (full ? 0 : 24));
+  const availH = Math.max(180, area.clientHeight - (full ? 0 : 34));
+  let w = availW;
+  let h = Math.round(w / ratio);
+  if (h > availH) {
+    h = availH;
+    w = Math.round(h * ratio);
+  }
+  tab.style.aspectRatio = `${w0} / ${h0}`;
+  tab.style.width = `${w}px`;
+  tab.style.height = `${h}px`;
+  tab.style.maxWidth = 'none';
+  tab.style.maxHeight = 'none';
 }
 
 function connectScreen(force = false) {
@@ -258,6 +281,7 @@ function toggleFullscreenScreen() {
     setView('device');
     $('#tablet').hidden = state.engine.state !== 'running';
   }
+  layoutFrame();
 }
 
 async function takeShot() {
@@ -926,6 +950,7 @@ async function boot() {
   bindLogsShortcuts();
   bindDnd();
   bindGlobalKeys();
+  window.addEventListener('resize', () => layoutFrame());
 
   cp.on('log:line', onLog);
   cp.on('task:progress', onProgress);
